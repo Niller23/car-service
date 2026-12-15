@@ -10,6 +10,7 @@ const links = [
   { href: "/dashboard", label: "Дашборд" },
   { href: "/cars", label: "Авто" },
   { href: "/analytics", label: "Аналітика" },
+  { href: "/calculators", label: "Калькулятори" },
 ];
 
 export default function Navbar({ userName }: { userName: string }) {
