@@ -11,16 +11,18 @@ import { z } from "zod";
 
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
   // 1. Перевіряємо дані форми
+  // values (без пароля) повертаємо, щоб форма не очищалась при помилці
+  const values = { name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? "") };
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { errors: z.flattenError(parsed.error).fieldErrors };
+    return { errors: z.flattenError(parsed.error).fieldErrors, values };
   }
   const { name, email, password } = parsed.data;
 
   // 2. Перевіряємо, що такого email ще немає
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
   if (existing) {
-    return { errors: { email: ["Користувач з таким email вже існує"] } };
+    return { errors: { email: ["Користувач з таким email вже існує"] }, values };
   }
 
   // 3. Зберігаємо користувача з хешем пароля (сам пароль у базі не зберігається)
@@ -46,11 +48,13 @@ async function loginWith(email: string, password: string): Promise<FormState> {
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = { email: String(formData.get("email") ?? "") };
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { errors: z.flattenError(parsed.error).fieldErrors };
+    return { errors: z.flattenError(parsed.error).fieldErrors, values };
   }
-  return loginWith(parsed.data.email, parsed.data.password);
+  const result = await loginWith(parsed.data.email, parsed.data.password);
+  return { ...result, values };
 }
 
 // Кнопка «Увійти як демо» — вхід у демо-акаунт з тестовими даними

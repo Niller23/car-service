@@ -27,7 +27,7 @@ export function LoginForm() {
     <form action={action} className="space-y-4" noValidate>
       <div>
         <label className="label" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" className="input" autoComplete="email" />
+        <input id="email" name="email" type="email" className="input" autoComplete="email" defaultValue={state?.values?.email} />
         <FieldError errors={state?.errors?.email} />
       </div>
       <div>
@@ -55,12 +55,12 @@ export function RegisterForm() {
     <form action={action} className="space-y-4" noValidate>
       <div>
         <label className="label" htmlFor="name">Ім&apos;я</label>
-        <input id="name" name="name" className="input" autoComplete="name" />
+        <input id="name" name="name" className="input" autoComplete="name" defaultValue={state?.values?.name} />
         <FieldError errors={state?.errors?.name} />
       </div>
       <div>
         <label className="label" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" className="input" autoComplete="email" />
+        <input id="email" name="email" type="email" className="input" autoComplete="email" defaultValue={state?.values?.email} />
         <FieldError errors={state?.errors?.email} />
       </div>
       <div>
