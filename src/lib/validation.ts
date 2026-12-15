@@ -145,3 +145,28 @@ export function formValues(formData: FormData) {
   });
   return values;
 }
+
+// ---------- Параметри калькуляторів (з URL або форми) ----------
+const positive = (name: string, max: number) =>
+  z.coerce
+    .number({ error: `Параметр ${name} має бути числом` })
+    .gt(0, `Параметр ${name} має бути більшим за 0`)
+    .max(max, `Параметр ${name} занадто великий`);
+
+export const calcConsumptionSchema = z.object({
+  distance: positive("distance", 100_000),
+  liters: positive("liters", 10_000),
+  price: positive("price", 1000).optional(),
+});
+
+export const calcTripSchema = z.object({
+  distance: positive("distance", 100_000),
+  consumption: positive("consumption", 100),
+  price: positive("price", 1000),
+  people: z.coerce.number().int().min(1).max(50).default(1),
+});
+
+export const calcRangeSchema = z.object({
+  liters: positive("liters", 1000),
+  consumption: positive("consumption", 100),
+});

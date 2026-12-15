@@ -101,3 +101,38 @@ export function calcReminder(r: ReminderInput, currentMileage: number, todayIso:
 
   return { nextMileage, nextDate, kmLeft, daysLeft, status };
 }
+
+// ---------- Калькулятори ----------
+
+// Витрата за однією поїздкою/заправкою: проїхали distanceKm, витратили liters
+export function calcConsumption(distanceKm: number, liters: number, pricePerLiter?: number) {
+  const per100 = (liters / distanceKm) * 100;
+  return {
+    consumption: per100, // л/100 км
+    kmPerLiter: distanceKm / liters, // км на 1 л
+    costPerKm: pricePerLiter ? (liters * pricePerLiter) / distanceKm : null, // грн за 1 км (лише пальне)
+  };
+}
+
+// Вартість поїздки: відстань × витрата × ціна; можна поділити на пасажирів
+export function calcTripCost(distanceKm: number, consumption: number, pricePerLiter: number, people = 1) {
+  const liters = (distanceKm * consumption) / 100;
+  const cost = liters * pricePerLiter;
+  return { liters, cost, perPerson: cost / Math.max(1, people) };
+}
+
+// Запас ходу: скільки км можна проїхати на залишку пального
+export function calcRange(litersLeft: number, consumption: number) {
+  return { rangeKm: (litersLeft / consumption) * 100 };
+}
+
+// Вартість володіння: витрати за період → на місяць, на рік, на 1 км
+export function calcOwnership(totalSpent: number, months: number, distanceKm: number) {
+  const perMonth = months > 0 ? totalSpent / months : 0;
+  return {
+    perMonth,
+    perYear: perMonth * 12,
+    perKm: distanceKm > 0 ? totalSpent / distanceKm : null,
+    perDay: perMonth / 30.44, // середня кількість днів у місяці
+  };
+}
