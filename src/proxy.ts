@@ -4,7 +4,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, decrypt } from "@/lib/session";
 
-const protectedPrefixes = ["/dashboard", "/cars", "/analytics", "/calculators"];
+const protectedPrefixes = ["/dashboard", "/cars", "/analytics", "/calculators", "/profile"];
 const authPages = ["/login", "/register"];
 
 export default async function proxy(req: NextRequest) {

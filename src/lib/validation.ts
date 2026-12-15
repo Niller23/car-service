@@ -170,3 +170,17 @@ export const calcRangeSchema = z.object({
   liters: positive("liters", 1000),
   consumption: positive("consumption", 100),
 });
+
+// ---------- Профіль ----------
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Ім'я має містити щонайменше 2 символи").max(50, "Занадто довге ім'я"),
+});
+
+export const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Введіть поточний пароль"),
+    newPassword: registerSchema.shape.password, // ті самі правила, що й при реєстрації
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, { message: "Паролі не збігаються", path: ["confirmPassword"] })
+  .refine((d) => d.newPassword !== d.currentPassword, { message: "Новий пароль має відрізнятися від поточного", path: ["newPassword"] });

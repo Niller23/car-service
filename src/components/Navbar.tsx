@@ -34,7 +34,9 @@ export default function Navbar({ userName }: { userName: string }) {
               {l.label}
             </Link>
           ))}
-          <span className="ml-4 text-sm text-white/60">{userName}</span>
+          <Link href="/profile" className="ml-4 text-sm text-white/60 hover:text-white" title="Профіль">
+            {userName}
+          </Link>
           <form action={logout}>
             <button className="ml-2 rounded-lg px-3 py-2 text-sm text-white/70 hover:text-white">Вийти</button>
           </form>
@@ -61,7 +63,9 @@ export default function Navbar({ userName }: { userName: string }) {
             </Link>
           ))}
           <div className="flex items-center justify-between px-3 pt-2 text-sm text-white/60">
-            <span>{userName}</span>
+            <Link href="/profile" onClick={() => setOpen(false)} className="hover:text-white">
+              {userName} · профіль
+            </Link>
             <form action={logout}>
               <button className="text-white/80 hover:text-white">Вийти</button>
             </form>
