@@ -19,9 +19,11 @@ export function formatKm(value: number | string) {
   return `${Number(value).toLocaleString("uk-UA")} км`;
 }
 
-// Сьогоднішня дата у форматі YYYY-MM-DD (для полів <input type="date">)
+// Сьогоднішня дата у форматі YYYY-MM-DD за київським часом.
+// (Сервер Vercel працює в UTC — без часового поясу з 00:00 до 02:00 «сьогодні» було б учорашнім днем.)
+// Локаль en-CA форматує дату саме як YYYY-MM-DD.
 export function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(new Date());
 }
 
 // 4.333 → "4,3" (українська десяткова кома)
