@@ -47,7 +47,15 @@ export default async function ServiceTab({ userId, carId, filter }: { userId: nu
         <p className="text-sm text-muted">
           Записів: {records.length} · Сума: <span className="font-medium text-ink">{formatMoney(total)}</span>
         </p>
-        <Link href={`${base}/new`} className="btn-primary">+ Додати запис</Link>
+        <div className="flex gap-2">
+          {records.length > 0 && (
+            // Звичайне посилання (не Link): браузер має завантажити файл, а не перейти на сторінку
+            <a href={`/api/cars/${carId}/service.csv`} className="btn-ghost" download>
+              CSV
+            </a>
+          )}
+          <Link href={`${base}/new`} className="btn-primary">+ Додати запис</Link>
+        </div>
       </div>
 
       {records.length === 0 ? (
