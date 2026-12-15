@@ -5,7 +5,7 @@ import { carSchema, fuelSchema, passwordSchema, registerSchema, reminderSchema }
 
 const car = { make: "Škoda", model: "Octavia", year: "2016", engine: "", fuelType: "diesel", plate: "", vin: "", currentMileage: "180000" };
 const errorFields = (r: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
-  r.success ? [] : r.error!.issues.map((i) => String(i.path[0])).sort();
+  r.success ? [] : [...new Set(r.error!.issues.map((i) => String(i.path[0])))].sort();
 
 describe("Реєстрація", () => {
   test("коректні дані проходять, email приводиться до нижнього регістру", () => {

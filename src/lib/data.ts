@@ -5,6 +5,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, lt, lte, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { cars, expenses, fuelRecords, reminders, serviceRecords } from "@/db/schema";
+import { isDbId } from "./format";
 
 export type Car = typeof cars.$inferSelect;
 
@@ -22,7 +23,7 @@ export async function getUserCars(userId: number) {
 
 // Повертає авто, лише якщо воно належить цьому користувачу; інакше null
 export async function getUserCar(userId: number, carId: number) {
-  if (!Number.isInteger(carId)) return null;
+  if (!isDbId(carId)) return null;
   const [car] = await db
     .select()
     .from(cars)
@@ -59,7 +60,7 @@ export async function getServiceRecords(userId: number, carId: number, filter: S
 }
 
 export async function getServiceRecord(userId: number, id: number) {
-  if (!Number.isInteger(id)) return null;
+  if (!isDbId(id)) return null;
   const [row] = await db
     .select({ record: serviceRecords })
     .from(serviceRecords)
@@ -81,7 +82,7 @@ export async function getFuelRecords(userId: number, carId: number) {
 }
 
 export async function getFuelRecord(userId: number, id: number) {
-  if (!Number.isInteger(id)) return null;
+  if (!isDbId(id)) return null;
   const [row] = await db
     .select({ record: fuelRecords })
     .from(fuelRecords)
@@ -103,7 +104,7 @@ export async function getExpenses(userId: number, carId: number) {
 }
 
 export async function getExpense(userId: number, id: number) {
-  if (!Number.isInteger(id)) return null;
+  if (!isDbId(id)) return null;
   const [row] = await db
     .select({ record: expenses })
     .from(expenses)
@@ -128,7 +129,7 @@ export async function getReminders(userId: number, carId?: number) {
 }
 
 export async function getReminder(userId: number, id: number) {
-  if (!Number.isInteger(id)) return null;
+  if (!isDbId(id)) return null;
   const [row] = await db
     .select({ reminder: reminders })
     .from(reminders)

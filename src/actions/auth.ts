@@ -26,10 +26,17 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   }
 
   // 3. Зберігаємо користувача з хешем пароля (сам пароль у базі не зберігається)
-  const [user] = await db
-    .insert(users)
-    .values({ name, email, passwordHash: await hashPassword(password) })
-    .returning({ id: users.id });
+  // Якщо дві реєстрації з одним email прийшли одночасно, перевірка вище пропустить обидві,
+  // але база не дасть вставити дубль (UNIQUE) — тоді показуємо ту саму зрозумілу помилку.
+  let user: { id: number };
+  try {
+    [user] = await db
+      .insert(users)
+      .values({ name, email, passwordHash: await hashPassword(password) })
+      .returning({ id: users.id });
+  } catch {
+    return { errors: { email: ["Користувач з таким email уже існує"] }, values };
+  }
 
   // 4. Одразу входимо і переходимо на дашборд
   await createSession(user.id);

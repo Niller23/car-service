@@ -30,3 +30,16 @@ export function todayISO() {
 export function formatNumber(value: number | string, digits = 1) {
   return Number(value).toLocaleString("uk-UA", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
+
+// Округлення грошей до копійок «за правилами» (1.005 → 1.01).
+// Звичайний toFixed помиляється через двійкове представлення дробів: (1.005).toFixed(2) = "1.00".
+export function roundMoney(value: number) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+// Чи може число бути id у базі: ціле від 1 до максимуму типу integer у PostgreSQL.
+// Без цієї перевірки /cars/99999999999 давав помилку 500 (число не влазить в integer).
+export const MAX_DB_INT = 2_147_483_647;
+export function isDbId(value: number) {
+  return Number.isInteger(value) && value >= 1 && value <= MAX_DB_INT;
+}

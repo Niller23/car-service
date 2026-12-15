@@ -1,6 +1,7 @@
 // Схеми валідації форм (zod). Перевірка відбувається на сервері, тому її не можна обійти з браузера.
 import { z } from "zod";
 import { EXPENSE_CATEGORIES, FUEL_TYPES, SERVICE_CATEGORIES, type FuelType } from "./constants";
+import { todayISO } from "./format";
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Ім'я має містити щонайменше 2 символи").max(50, "Занадто довге ім'я"),
@@ -64,7 +65,13 @@ export const carSchema = z.object({
 // Ключі об'єкта категорій як список для z.enum
 const keysOf = (obj: object) => Object.keys(obj) as [string, ...string[]];
 
-const dateField = z.iso.date({ error: "Вкажіть дату" });
+// Дата запису: формат YYYY-MM-DD, неіснуючі дати (31.02) відхиляються самим zod.
+// Додатково — не раніше 1990 року і не в майбутньому (заправку чи ремонт не можна зробити «завтра»).
+// Рядки YYYY-MM-DD можна порівнювати як текст — порядок збігається з порядком дат.
+const dateField = z.iso
+  .date({ error: "Вкажіть дату" })
+  .refine((d) => d >= "1990-01-01", "Дата не раніше 1990 року")
+  .refine((d) => d <= todayISO(), "Дата не може бути в майбутньому");
 const mileageField = requiredNumber("Вкажіть пробіг", (n) =>
   n.int("Пробіг має бути цілим числом").min(0, "Пробіг не може бути від'ємним").max(3_000_000, "Занадто великий пробіг"),
 );
@@ -78,7 +85,7 @@ const optionalPositiveInt = (msg: string) =>
     .string()
     .trim()
     .transform((v) => (v === "" ? null : Number(v)))
-    .refine((v) => v === null || (Number.isInteger(v) && v > 0), msg);
+    .refine((v) => v === null || (Number.isInteger(v) && v > 0 && v <= 1_000_000), msg);
 
 export const serviceSchema = z.object({
   date: dateField,

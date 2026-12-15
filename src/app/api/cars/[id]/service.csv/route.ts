@@ -4,8 +4,14 @@ import { SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/constants";
 import { getServiceRecords, getUserCar } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
-// Екрануємо значення: лапки подвоюємо, усе беремо в лапки (на випадок ; або переносу рядка в описі)
-const cell = (v: string | number | null) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+// Одна клітинка CSV: беремо в лапки, лапки всередині подвоюємо.
+// Якщо текст починається з = + - @ (або табуляції), Excel сприйме його як формулу.
+// Тому перед таким текстом ставимо апостроф — Excel покаже його просто як текст.
+const cell = (v: string | number | null) => {
+  let text = String(v ?? "");
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return `"${text.replace(/"/g, '""')}"`;
+};
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/cars/[id]/service.csv">) {
   const { user, response } = await apiUser();

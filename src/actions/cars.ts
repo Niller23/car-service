@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { cars } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { carSchema, formValues, type FormState } from "@/lib/validation";
+import { isDbId } from "@/lib/format";
 
 export async function createCar(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
@@ -30,6 +31,7 @@ export async function createCar(_prev: FormState, formData: FormData): Promise<F
 // carId передається через .bind() у формі редагування
 export async function updateCar(carId: number, _prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
+  if (!isDbId(carId)) return { message: "Авто не знайдено" };
   const values = formValues(formData);
   const parsed = carSchema.safeParse(values);
   if (!parsed.success) {
@@ -50,6 +52,7 @@ export async function updateCar(carId: number, _prev: FormState, formData: FormD
 
 export async function deleteCar(carId: number) {
   const user = await requireUser();
+  if (!isDbId(carId)) return;
   // Записи ТО, заправки, витрати й нагадування видаляться каскадно (ON DELETE CASCADE)
   await db.delete(cars).where(and(eq(cars.id, carId), eq(cars.userId, user.id)));
   revalidatePath("/cars");

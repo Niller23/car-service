@@ -8,13 +8,14 @@ import { db } from "@/db";
 import { reminders } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { getUserCar, userCarIds } from "@/lib/data";
-import { todayISO } from "@/lib/format";
+import { isDbId, todayISO } from "@/lib/format";
 import { formValues, reminderSchema, type FormState } from "@/lib/validation";
 
 const backTo = (carId: number) => `/cars/${carId}?tab=reminders`;
 
 export async function createReminder(carId: number, _prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
+  if (!isDbId(carId)) return { message: "Авто не знайдено" };
   if (!(await getUserCar(user.id, carId))) return { message: "Авто не знайдено" };
 
   const values = formValues(formData);
@@ -28,6 +29,7 @@ export async function createReminder(carId: number, _prev: FormState, formData: 
 
 export async function updateReminder(id: number, carId: number, _prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
+  if (!isDbId(id) || !isDbId(carId)) return { message: "Запис не знайдено" };
   const values = formValues(formData);
   const parsed = reminderSchema.safeParse(values);
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };
@@ -47,6 +49,7 @@ export async function updateReminder(id: number, carId: number, _prev: FormState
 // Після цього «наступне ТО» автоматично зсувається на інтервал уперед.
 export async function markReminderDone(id: number, carId: number) {
   const user = await requireUser();
+  if (!isDbId(id) || !isDbId(carId)) return;
   const car = await getUserCar(user.id, carId);
   if (!car) return;
   await db
@@ -59,6 +62,7 @@ export async function markReminderDone(id: number, carId: number) {
 
 export async function deleteReminder(id: number, carId: number) {
   const user = await requireUser();
+  if (!isDbId(id) || !isDbId(carId)) return;
   await db.delete(reminders).where(and(eq(reminders.id, id), inArray(reminders.carId, userCarIds(user.id))));
   revalidatePath(`/cars/${carId}`);
   redirect(backTo(carId));
