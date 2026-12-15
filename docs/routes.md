@@ -12,6 +12,10 @@
 | `/cars/new` | після входу | Додавання авто |
 | `/cars/[id]` | власник авто | Картка авто з вкладками: ТО, заправки, інші витрати, нагадування (`?tab=`) |
 | `/cars/[id]/edit` | власник авто | Редагування авто |
+| `/cars/[id]/service/new`, `/cars/[id]/service/[recordId]/edit` | власник | Додавання / редагування запису ТО |
+| `/cars/[id]/fuel/new`, `/cars/[id]/fuel/[recordId]/edit` | власник | Додавання / редагування заправки |
+| `/cars/[id]/expenses/new`, `/cars/[id]/expenses/[recordId]/edit` | власник | Додавання / редагування іншої витрати |
+| `/cars/[id]/reminders/new`, `/cars/[id]/reminders/[recordId]/edit` | власник | Додавання / редагування нагадування |
 
 Залогінених користувачів `/login` і `/register` перекидають на `/dashboard`; гостей захищені сторінки перекидають на `/login` (`src/proxy.ts`).
 
@@ -26,3 +30,8 @@
 | `src/actions/cars.ts` | `createCar` | Валідація і створення авто для поточного користувача |
 | | `updateCar` | Оновлення авто (лише власного) |
 | | `deleteCar` | Видалення авто з усіма записами (каскадно) |
+| `src/actions/service.ts` | `createService`, `updateService`, `deleteService` | CRUD сервісної історії; оновлює пробіг авто |
+| `src/actions/fuel.ts` | `createFuel`, `updateFuel`, `deleteFuel` | CRUD заправок; сума = літри × ціна (на сервері) |
+| `src/actions/expenses.ts` | `createExpense`, `updateExpense`, `deleteExpense` | CRUD інших витрат |
+| `src/actions/reminders.ts` | `createReminder`, `updateReminder`, `deleteReminder` | CRUD нагадувань |
+| | `markReminderDone` | «Виконано сьогодні»: остання дата = сьогодні, пробіг = поточний пробіг авто |

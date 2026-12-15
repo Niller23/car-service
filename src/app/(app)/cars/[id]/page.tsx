@@ -6,6 +6,18 @@ import { requireUser } from "@/lib/auth";
 import { getUserCar } from "@/lib/data";
 import { FUEL_TYPES, type FuelType } from "@/lib/constants";
 import { formatKm } from "@/lib/format";
+import ServiceTab from "@/components/tabs/ServiceTab";
+import FuelTab from "@/components/tabs/FuelTab";
+import ExpensesTab from "@/components/tabs/ExpensesTab";
+import RemindersTab from "@/components/tabs/RemindersTab";
+
+// Параметри з URL: беремо лише непорожній рядок; для дат — лише формат YYYY-MM-DD
+// (інакше база отримала б некоректну дату і впала з помилкою)
+const str = (v: string | string[] | undefined) => (typeof v === "string" && v !== "" ? v : undefined);
+const dateParam = (v: string | string[] | undefined) => {
+  const s = str(v);
+  return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) ? s : undefined;
+};
 
 // Вкладки сторінки авто (вибрана вкладка зберігається в URL: ?tab=fuel)
 const tabs = [
@@ -70,14 +82,15 @@ export default async function CarPage({ params, searchParams }: PageProps<"/cars
       </div>
 
       {/* Вкладки */}
-      <div className="-mx-4 overflow-x-auto px-4">
-        <nav className="flex min-w-max gap-1 rounded-xl bg-white p-1 shadow-sm">
+      {/* На телефоні — сітка 2×2, на ширших екранах — в один рядок */}
+      <div>
+        <nav className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1 shadow-sm sm:flex">
           {tabs.map((t) => (
             <Link
               key={t.key}
               href={`/cars/${car.id}?tab=${t.key}`}
               scroll={false}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+              className={`rounded-lg px-4 py-2 text-center text-sm font-medium transition ${
                 tab === t.key ? "bg-brand text-white" : "text-muted hover:text-ink"
               }`}
             >
@@ -87,8 +100,17 @@ export default async function CarPage({ params, searchParams }: PageProps<"/cars
         </nav>
       </div>
 
-      {/* Вміст вкладок з'явиться на наступних етапах */}
-      <div className="card text-sm text-muted">Розділ «{tabs.find((t) => t.key === tab)?.label}» — у розробці.</div>
+      {/* Вміст вибраної вкладки */}
+      {tab === "service" && (
+        <ServiceTab
+          userId={user.id}
+          carId={car.id}
+          filter={{ category: str(sp.category), from: dateParam(sp.from), to: dateParam(sp.to) }}
+        />
+      )}
+      {tab === "fuel" && <FuelTab userId={user.id} carId={car.id} />}
+      {tab === "expenses" && <ExpensesTab userId={user.id} carId={car.id} />}
+      {tab === "reminders" && <RemindersTab userId={user.id} car={car} />}
     </div>
   );
 }

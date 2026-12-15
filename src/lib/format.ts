@@ -23,3 +23,8 @@ export function formatKm(value: number | string) {
 export function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
+
+// 4.333 → "4,3" (українська десяткова кома)
+export function formatNumber(value: number | string, digits = 1) {
+  return Number(value).toLocaleString("uk-UA", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
