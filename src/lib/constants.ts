@@ -35,3 +35,7 @@ export const EXPENSE_CATEGORIES = {
 export type FuelType = keyof typeof FUEL_TYPES;
 export type ServiceCategory = keyof typeof SERVICE_CATEGORIES;
 export type ExpenseCategory = keyof typeof EXPENSE_CATEGORIES;
+
+// Демо-акаунт для комісії (створюється seed-скриптом)
+export const DEMO_EMAIL = "demo@carservice.app";
+export const DEMO_PASSWORD = "Demo1234!";

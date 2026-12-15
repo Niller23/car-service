@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents вимкнено: сторінки персональні (залежать від користувача),
+  // тому рендеряться на сервері при кожному запиті — так простіше і зрозуміліше.
   turbopack: {
     rules: {
       "*.css": {
